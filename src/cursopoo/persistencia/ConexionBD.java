@@ -55,4 +55,78 @@ public class ConexionBD {
     public static java.sql.Connection getConexion() throws java.sql.SQLException {
         return java.sql.DriverManager.getConnection(URL);
 }
+}private static void crearTablas(){
+    String[] sqlTablas = {
+        
+                               
+        CREATE TABLE IF NOT EXISTS producto(
+            id  SERIAL PRIMARY KEY,
+            nombre VARCHAR(40) NOT NULL,
+            cantidad INT NOT NULL,
+            precioC FLOAT NOT NULL,
+            precioV FLOAT NOT NULL
+        )
+        CREATE TABLE IS NOT EXISTS cliente(
+            idCte SERIAL PRIMARY KEY,
+            nombre Varchar(40) NOT NULL,
+            direccion Varchar(60) NOT NULL
+        )
+        CREATE TABLE IS NOT EXISTS venta(
+            idVenta SERIAL PRIMAR KEY,
+            idCte INT NOT NULL,
+            fecha DATE NOT NULL,
+            total FLOAT NOT NULL,
+            FOREIGN KEY (idCte) REFERENCES cliente(idCte)
+        )
+        CREATE TABLE IS NOT EXIXTS detalle_venta(
+            ideDetalleVenta SERIAL PRIMARY KEY,
+            idVenta INT NOT NULL,
+            idProducto INT NOT NULL,
+            cantidad INT NOT NULL,
+            precio FLOAT NOT NULL,
+            FOREING KEY (idVenta) REFERENCES venta(idVenta),
+            FOREING KEY (idProducto) REFERENCES producto(id)
+        )
+        CREATE TABLE IS NOT EXISTS ganancia(
+            idGanancia SERIAL PRIMARY KEY,
+            idVenta INT NOT NULL,
+            fecha DATE NOT NULL,
+            ganancia FLOAT NOT NULL,
+            FOREING KEY (idVenta)REFERENCES venta(idVenta)
+        )
+        CREATE TABLE IS NOT EXISTS abono(
+            idAbono SERIAL PRIMARY KEY,
+            idVenta INT NOT NULL,
+            fecha DATE NOT NULL,
+            cantidad FLOAT NOT NULL,
+            FOREIGN KEY (idVenta) REFERENCES venta(idVenta)
+        )
+    }    
+     
 }
+private static void crearPublicoGeneral() {
+    String sqlBuscar = "SELECT 1 FROM cliente WHERE nombre = ?";
+    String sqlInsertar = "INSERT INTO cliente (nombre, direccion) VALUES (?, ?)";
+
+    try (Connection conn = getConnection();
+         PreparedStatement psBuscar = conn.prepareStatement(sqlBuscar)) {
+
+        psBuscar.setString(1, "PúblicoGeneral");
+
+        try (ResultSet rs = psBuscar.executeQuery()) {
+            if (!rs.next()) { // Si no existe ninguna fila con ese nombre
+                try (PreparedStatement psInsertar = conn.prepareStatement(sqlInsertar)) {
+                    psInsertar.setString(1, "PúblicoGeneral");
+                    psInsertar.setString(2, "DirecciónGeneral");
+                    psInsertar.executeUpdate();
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+        throw new RuntimeException("Error al crear el cliente PúblicoGeneral", e);
+    }
+}
+public static inicializador(){
+    crearTablas();
+    crearPublicoGeneral();
