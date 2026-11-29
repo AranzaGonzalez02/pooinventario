@@ -50,5 +50,9 @@ package cursopoo.persistencia;
  * =====================================================================
  */
 public class ConexionBD {
-
+    private static final String URL = "jdbc:sqlite:inventario.db";
+    
+    public static java.sql.Connection getConexion() throws java.sql.SQLException {
+        return java.sql.DriverManager.getConnection(URL);
+}
 }
