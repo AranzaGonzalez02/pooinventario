@@ -166,4 +166,33 @@ public class ConexionBD {
         crearTablas();
         crearPublicoGeneral();
     }
+
+    // ===== MAIN TEMPORAL DE PRUEBA: bórralo cuando ConexionBD funcione =====
+    public static void main(String[] args) {
+        inicializar();
+
+        try (Connection conn = getConexion();
+             Statement stmt = conn.createStatement()) {
+
+            System.out.println("Tablas en inventario.db:");
+            try (ResultSet rs = stmt.executeQuery(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' "
+                    + "AND name NOT LIKE 'sqlite_%' ORDER BY name")) {
+                while (rs.next()) {
+                    System.out.println("  - " + rs.getString("name"));
+                }
+            }
+
+            System.out.println("Clientes:");
+            try (ResultSet rs = stmt.executeQuery("SELECT idCte, nombre, direccion FROM cliente")) {
+                while (rs.next()) {
+                    System.out.println("  " + rs.getInt("idCte") + " | "
+                            + rs.getString("nombre") + " | " + rs.getString("direccion"));
+                }
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Error en la prueba: " + e.getMessage());
+        }
+    }
 }
