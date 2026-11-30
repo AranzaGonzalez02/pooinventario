@@ -45,5 +45,13 @@ public class RegistroCliente {
 public void insertar(){
     
 }
+public void imprimir(){
+
 }
-xxx
+public void consultar(){
+
+}
+public void eliminar(){
+    
+}
+}

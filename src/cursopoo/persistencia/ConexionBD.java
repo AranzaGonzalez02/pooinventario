@@ -1,28 +1,9 @@
-/*
- * =====================================================================
- *                  ConexionBD  (capa: PERSISTENCIA)
- * =====================================================================
- * Esta clase se conecta con SQLite.Entrega objetos java.sql.Connection 
- * al resto de la capa de persistencia y prepara la base de datos la 
- * primera vez (crea las tablas y datos iniciales).
- *
- * IMPLEMENTA LOS SIGUIENTES MÉTODOS
- *   - getConexion()  -- Realizado por Gomez Ortiz
- *          Devuelve DriverManager.getConnection(URL).
- *                           
- *   - inicializar()  -- Realizado por Cardona Gonzalez
- *          Se llama una vez desde Main. Ejecuta crearTablas() y crearPublicoGeneral().
- *   
- *   - crearTablas()  -- Realizado por Gomez Ortiz 
- *          Crea las tablas de la base de datos si no existen en SQLite. Se ejecuta 
- *          al iniciar el programa, antes de abrir la ventana principal.
- *  
- *   - crearPublicoGeneral() -- Realizado por Cardona Gonzalez
- *          Comprueba si no existe un cliente "Público general", cuando no existe 
- *          lo inserta.
- *
- * =====================================================================
- */
+/*ConexionBD 
+    Esta clase se conecta con SQLite.Entrega objetos java.sql.Connection 
+    al resto de la capa de persistencia y prepara la base de datos la 
+    primera vez (crea las tablas y datos iniciales).
+ */ 
+
 package cursopoo.persistencia;
 
 import java.sql.Connection;
@@ -32,6 +13,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+// Realizado por Gomez Ortiz
 public class ConexionBD {
     private static final String URL = "jdbc:sqlite:inventario.db";
     public static final String PUBLICO_GENERAL = "Público general";
@@ -39,7 +21,7 @@ public class ConexionBD {
     public static Connection getConexion() throws SQLException {
         return DriverManager.getConnection(URL);
     }
-
+    //Realiza por Gomez Ortiz 
     private static void crearTablas() {
         int cont;
         String[] sqlTablas = {
@@ -136,7 +118,7 @@ public class ConexionBD {
             throw new RuntimeException("Error al crear el cliente " + PUBLICO_GENERAL, e);
         }
     }
-
+    //Realizado por Cardona Gonzalez
     public static void inicializar() {
         crearTablas();
         crearPublicoGeneral();
