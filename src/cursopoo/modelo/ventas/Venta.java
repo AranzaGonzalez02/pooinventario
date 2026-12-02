@@ -1,61 +1,164 @@
+//Venta: Realizado por Cardona Gonzalez
+
 package cursopoo.modelo.ventas;
 
-/*
- * =====================================================================
- * Venta  (capa: MODELO)
- * =====================================================================
- * RESPONSABILIDAD
- *   Representa una venta completa (tabla "venta") junto con sus
- *   renglones. Calcula su total a partir de los detalles.
- *
- * DECISIÓN DE DISEÑO
- *   Usa ArrayList<DetalleVenta> en lugar de ArrayList<Producto> (como en
- *   el diagrama del profe). Motivo: Producto.cantidad es el STOCK, y en
- *   una venta necesitamos la CANTIDAD VENDIDA y el precio de ese momento.
- *   DetalleVenta guarda justo eso, sin confundir ambos conceptos.
- *
- * REGLA DE CAPA
- *   El modelo NO importa nada de java.sql ni de javax.swing.
- *
- * ATRIBUTOS (privados)
- *   - idVenta  : PK.
- *   - cliente  : Cliente (o solo idCte) al que se le vendió.
- *   - fecha    : fecha/hora de la venta (String "yyyy-MM-dd HH:mm:ss"
- *                o LocalDateTime; SQLite lo guarda como TEXT).
- *   - total    : suma de los importes de los detalles.
- *   - tipoPago : "CONTADO" o "CREDITO" (puedes usar constantes o enum).
- *   - pagado   : cuánto se ha pagado (en contado = total).
- *   - saldo    : lo que falta por pagar (total - pagado).
- *   - detalles : ArrayList<DetalleVenta>.
- *
- * MÉTODOS
- *   - Constructores y getters/setters.
- *   - agregarDetalle(detalle) : añade un renglón; si el producto ya está,
- *                               podría sumar la cantidad.
- *   - quitarDetalle(indice)   : elimina un renglón del carrito.
- *   - calcularTotal()         : recorre detalles y suma importes.
- *   - estaLiquidada()         : saldo == 0.
- *   - getGananciaTotal()      : suma de la ganancia de cada detalle
- *                               (la usa ServicioVenta para la tabla
- *                               "ganancia").
- *
- * RELACIONES
- *   - Tiene muchos DetalleVenta (composición).
- *   - Pertenece a un Cliente.
- *   - Puede tener muchos Abono (si es a crédito).
- *   - ServicioVenta la registra; RegistroVenta la consulta.
- *   - PanelNuevaVenta la arma; DialogoCobro y DialogoTicket la usan.
- *
- * TODO (en este orden)
- *   1. Atributos y constantes CONTADO / CREDITO.
- *   2. Inicializar la lista de detalles en el constructor.
- *   3. Getters y setters.
- *   4. agregarDetalle / quitarDetalle.
- *   5. calcularTotal.
- *   6. getGananciaTotal.
- *   7. estaLiquidada.
- * =====================================================================
- */
-public class Venta {
+import java.util.ArrayList;
+import java.util.Date;
 
+import cursopoo.modelo.clientes.Cliente;
+
+public class Venta {
+    public static final String CONTADO = "CONTADO";
+    public static final String CREDITO = "CREDITO";
+
+    private int idVenta;
+    private Cliente cliente;
+    private Date fecha;
+    private float total;
+    private String tipoPago = CONTADO;
+    private float pagado;
+    private float saldo;
+    private ArrayList<DetalleVenta> detalles;
+
+    public Venta(){
+        detalles = new ArrayList<>();
+    }
+
+    public Venta(Cliente cliente, Date fecha, String tipoPago){
+        this();
+        setCliente(cliente);
+        setFecha(fecha);
+        setTipoPago(tipoPago);
+    }
+
+    public Venta(int idVenta, Cliente cliente, Date fecha, String tipoPago,
+            float pagado, ArrayList<DetalleVenta> detalles){
+        this(cliente, fecha, tipoPago);
+        setIdVenta(idVenta);
+        setDetalles(detalles);
+        setPagado(pagado);
+    }
+
+    public void setIdVenta(int idVenta){
+        this.idVenta = idVenta;
+    }
+
+    public int getIdVenta(){
+        return idVenta;
+    }
+
+    public void setCliente(Cliente cliente){
+        if(cliente == null)
+            throw new IllegalArgumentException("No se acepta un cliente nulo");
+        this.cliente = cliente;
+    }
+
+    public Cliente getCliente(){
+        return cliente;
+    }
+
+    public void setFecha(Date fecha){
+        if(fecha == null)
+            throw new IllegalArgumentException("No se acepta una fecha nula");
+        this.fecha = fecha;
+    }
+
+    public Date getFecha(){
+        return fecha;
+    }
+
+    public float getTotal(){
+        return total;
+    }
+
+    public void setTipoPago(String tipoPago){
+        if(!CONTADO.equals(tipoPago) && !CREDITO.equals(tipoPago))
+            throw new IllegalArgumentException("El tipo de pago debe ser contado o credito");
+        this.tipoPago = tipoPago;
+    }
+
+    public String getTipoPago(){
+        return tipoPago;
+    }
+
+    public void setPagado(float pagado){
+        if(pagado < 0 || pagado > total)
+            throw new IllegalArgumentException("El monto pagado debe estar entre cero y el total");
+        this.pagado = pagado;
+        this.saldo = total - pagado;
+    }
+
+    public float getPagado(){
+        return pagado;
+    }
+
+    public float getSaldo(){
+        return saldo;
+    }
+
+    public void setDetalles(ArrayList<DetalleVenta> detalles){
+        if(detalles == null)
+            throw new IllegalArgumentException("La lista de detalles no puede ser nula");
+
+        float nuevoTotal = sumarImportes(detalles);
+        if(nuevoTotal < pagado)
+            throw new IllegalArgumentException("El total no puede ser menor que el monto pagado");
+
+        this.detalles = new ArrayList<>(detalles);
+        calcularTotal();
+    }
+
+    public ArrayList<DetalleVenta> getDetalles(){
+        return new ArrayList<>(detalles);
+    }
+
+    public void agregarDetalle(DetalleVenta detalle){
+        if(detalle == null)
+            throw new IllegalArgumentException("No se acepta un detalle nulo");
+        detalles.add(detalle);
+        calcularTotal();
+    }
+
+    public void quitarDetalle(int indice){
+        if(indice < 0 || indice >= detalles.size())
+            throw new IndexOutOfBoundsException("No existe un detalle en ese indice");
+
+        ArrayList<DetalleVenta> nuevosDetalles = new ArrayList<>(detalles);
+        nuevosDetalles.remove(indice);
+        if(sumarImportes(nuevosDetalles) < pagado)
+            throw new IllegalStateException("No se puede quitar el detalle porque el total sería menor que lo pagado");
+
+        detalles.remove(indice);
+        calcularTotal();
+    }
+
+    public float calcularTotal(){
+        float nuevoTotal = sumarImportes(detalles);
+        if(nuevoTotal < pagado)
+            throw new IllegalStateException("El total no puede ser menor que el monto pagado");
+        total = nuevoTotal;
+        saldo = total - pagado;
+        return total;
+    }
+
+    public float getGananciaTotal(){
+        float gananciaTotal = 0;
+        for(DetalleVenta detalle : detalles)
+            gananciaTotal += detalle.getGanancia();
+        return gananciaTotal;
+    }
+
+    public boolean estaLiquidada(){
+        return saldo == 0;
+    }
+
+    private float sumarImportes(ArrayList<DetalleVenta> detalles){
+        float suma = 0;
+        for(DetalleVenta detalle : detalles){
+            if(detalle == null)
+                throw new IllegalArgumentException("La lista no puede contener detalles nulos");
+            suma += detalle.getImporte();
+        }
+        return suma;
+    }
 }

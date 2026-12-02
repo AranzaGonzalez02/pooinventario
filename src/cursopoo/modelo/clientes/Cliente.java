@@ -41,7 +41,7 @@ public class Cliente {
         return nombre;
     }
     public void setDireccion(String direccion){
-        if (direccion == null && direccion.isBlank())
+        if (direccion == null || direccion.isBlank())
             throw new IllegalArgumentException("La direccion no puede estar en blanco o nula");
 
         this.direccion=direccion;

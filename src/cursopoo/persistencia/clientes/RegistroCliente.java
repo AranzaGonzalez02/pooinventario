@@ -38,7 +38,7 @@ package cursopoo.persistencia.clientes;
  *   4. getPublicoGeneral y protección contra borrarlo.
  * =====================================================================
  */
-import
+
 public class RegistroCliente {
     // insertar,imprimir,consultar,eliminar
 
